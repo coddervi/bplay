@@ -2,24 +2,24 @@
 
 Игровой лаунчер для Windows 10/11 x64 на .NET 8.
 
-- Steam OpenID login через официальный сайт Steam Community с проверкой ответа.
-- Импорт библиотеки Steam через Steam Web API (требуется API key; приватные игры могут быть недоступны).
+- Steam OpenID login через официальный сайт Steam Community.
+- Импорт библиотеки из публичного Steam-профиля через XML endpoint — без Steam Web API key. Профиль и список игр должны быть публичными.
 - Добавление и запуск локальных EXE-файлов.
 - Учёт времени игр, запущенных через BPlay.
-- Discord Rich Presence.
+- Discord Rich Presence через Discord RPC.
 - Onboarding из шести экранов.
 - Portable single-file EXE через GitHub Actions.
 
 ## Получить EXE
-Открой вкладку Actions, выбери последний успешный запуск Build BPlay и скачай artifact BPlay-Windows-x64. Внутри находится BPlay.exe.
+Открой вкладку Actions, выбери последний успешный запуск Build BPlay и скачай artifact BPlay-Windows-x64.
 
 ## Discord
-Создай приложение в Discord Developer Portal, скопируй Application ID и введи его в BPlay. Добавь Rich Presence Art Asset с ключом bplay. Discord Desktop должен быть запущен.
+Для пользовательского Rich Presence Discord требует Application ID зарегистрированного приложения. Это публичный идентификатор, не секретный API-ключ. Его нужно один раз встроить в релиз BPlay; вводить его пользователю при первом запуске не нужно. Пока Application ID BPlay не настроен, Discord Rich Presence не активируется.
 
 ## Steam
-Вход идёт через Steam OpenID. Для импорта игр нужен Steam Web API key. Не публикуй ключ в репозитории.
+Вход через Steam OpenID. Импорт библиотеки работает для публичных профилей без API key. Если игры скрыты настройками приватности Steam, импорт будет недоступен.
 
-## Локальная сборка
-dotnet publish BPlay/BPlay.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+## Сборка
+`dotnet publish BPlay/BPlay.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish`
 
-BPlay не отслеживает игры, запущенные независимо от лаунчера.
+Учёт времени относится к играм, запущенным через BPlay.
