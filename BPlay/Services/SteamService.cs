@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using BPlay.Models;
 namespace BPlay.Services;
 public class SteamService {
@@ -25,21 +25,24 @@ public class SteamService {
   var html=Encoding.UTF8.GetBytes(valid?"<html><body style='background:#15151d;color:white;font-family:sans-serif'><h2>Steam connected. Close this tab.</h2></body></html>":"<html><body style='background:#15151d;color:white;font-family:sans-serif'><h2>Steam login could not be verified.</h2></body></html>");
   ctx.Response.ContentType="text/html"; await ctx.Response.OutputStream.WriteAsync(html); ctx.Response.Close();
   if(!valid)return null;
-  var match=Regex.Match(claimed!,@"https://steamcommunity.com/openid/id/(\d+)");
+  var match=Regex.Match(claimed!,@"https://steamcommunity.com/openid/id/(\\d+)");
   return match.Success?match.Groups[1].Value:null;
  }
- // Public Steam profiles expose the games XML endpoint; no Web API key is needed.
+ // Steam Web API key is stored as an AES-GCM payload and decrypted only at runtime.
  public async Task<List<Game>> GetGamesAsync(string steamId) {
-  using var http=new HttpClient(); http.DefaultRequestHeaders.UserAgent.ParseAdd("BPlay/1.0");
-  string xml=await http.GetStringAsync($"https://steamcommunity.com/profiles/{steamId}/games?tab=all&xml=1");
-  var doc=XDocument.Parse(xml); var result=new List<Game>();
-  foreach(var node in doc.Descendants("game")) {
-   string name=(string?)node.Element("name")??"Steam game";
-   string app=(string?)node.Element("appID")??(string?)node.Element("appid")??"";
-   if(uint.TryParse(app,out uint appId)) {
-    decimal hours=decimal.TryParse((string?)node.Element("hoursOnRecord"),System.Globalization.NumberStyles.Any,System.Globalization.CultureInfo.InvariantCulture,out decimal h)?h:0;
-    result.Add(new Game{Name=name,SteamAppId=appId,TotalSeconds=(long)(hours*3600)});
-   }
+  string key=SteamApiKeyProvider.GetKey();
+  using var http=new HttpClient();
+  string url=$"https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key={Uri.EscapeDataString(key)}&steamid={Uri.EscapeDataString(steamId)}&include_appinfo=true&include_played_free_games=true&format=json";
+  using var response=await http.GetAsync(url); response.EnsureSuccessStatusCode();
+  using var json=JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+  if(!json.RootElement.TryGetProperty("response",out var root)||!root.TryGetProperty("games",out var games)||games.ValueKind!=JsonValueKind.Array)
+   return new List<Game>();
+  var result=new List<Game>();
+  foreach(var item in games.EnumerateArray()) {
+   uint appId=item.TryGetProperty("appid",out var app)?app.GetUInt32():0;
+   string name=item.TryGetProperty("name",out var nm)?nm.GetString()??"Steam game":"Steam game";
+   long seconds=item.TryGetProperty("playtime_forever",out var pt)?(long)pt.GetInt64()*60:0;
+   if(appId!=0) result.Add(new Game{Name=name,SteamAppId=appId,TotalSeconds=seconds});
   }
   return result;
  }
