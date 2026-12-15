@@ -1,0 +1,1 @@
+namespace BPlay; public partial class App : System.Windows.Application { }
