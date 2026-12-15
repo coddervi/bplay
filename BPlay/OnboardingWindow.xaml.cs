@@ -1,1 +1,16 @@
-using System.Windows; namespace BPlay; public partial class OnboardingWindow:Window{readonly Services.Store store;int page=0;readonly (string title,string body)[] pages=[("Добро пожаловать в BPlay","Твоя игровая библиотека в одном месте. Запускай игры и следи за временем."),("Подключи Steam","Войди через официальную страницу Steam Community. BPlay не запрашивает и не хранит пароль."),("Discord Rich Presence","Показывай друзьям, во что играешь. Нужен Discord Desktop и Application ID из Discord Developer Portal."),("Учёт игрового времени","BPlay считает время для игр, запущенных через лаунчер."),("Добавь свои игры","Добавляй локальные EXE-файлы и запускай их из общей библиотеки."),("Всё готово!","Настройка завершена. Можно подключить сервисы позже.")];public OnboardingWindow(Services.Store s){InitializeComponent();store=s;Render();}void Render(){var p=pages[page];StepTitle.Text=p.title;StepBody.Text=p.body;Counter.Text=(page+1)+" / 6";BackButton.IsEnabled=page>0;NextButton.Content=page==5?"Начать":"Далее";OptionalInput.Visibility=page==2?Visibility.Visible:Visibility.Collapsed;OptionalInput.Text=store.Get("DiscordAppId");OptionalInput.ToolTip="Discord Application ID (необязательно)";}void Back_Click(object s,RoutedEventArgs e){if(page>0){page--;Render();}}async void Next_Click(object s,RoutedEventArgs e){if(page==1){try{var id=await new Services.SteamService().LoginAsync();if(id!=null)store.Set("SteamId",id);}catch(Exception ex){MessageBox.Show("Steam: "+ex.Message);}}if(page==2&&!string.IsNullOrWhiteSpace(OptionalInput.Text))store.Set("DiscordAppId",OptionalInput.Text.Trim());if(page==5){store.Set("OnboardingCompleted","true");DialogResult=true;Close();return;}page++;Render();}}
+using System.Windows;
+namespace BPlay;
+public partial class OnboardingWindow:Window{
+ int page=0;
+ readonly (string title,string body)[] pages=[
+ ("Добро пожаловать в BPlay","Твоя игровая библиотека в одном месте. Запускай игры и следи за временем."),
+ ("Подключи Steam","Войди через официальную страницу Steam Community. Пароль остаётся на стороне Steam. Для импорта нужен открытый профиль игр; API-ключ не требуется."),
+ ("Discord Rich Presence","BPlay сможет показывать текущую игру в Discord. Для публикации статуса нужен зарегистрированный Discord Application ID, который будет встроен в приложение — вводить ключи в лаунчере не придётся."),
+ ("Учёт игрового времени","BPlay считает время для игр, запущенных через лаунчер."),
+ ("Добавь свои игры","Добавляй локальные EXE-файлы и запускай их из общей библиотеки."),
+ ("Всё готово!","Настройка завершена. Можно подключить Steam и Discord позже.")];
+ public OnboardingWindow(Services.Store s){InitializeComponent();Render();}
+ void Render(){var p=pages[page];StepTitle.Text=p.title;StepBody.Text=p.body;Counter.Text=(page+1)+" / 6";BackButton.IsEnabled=page>0;NextButton.Content=page==5?"Начать":"Далее";}
+ void Back_Click(object s,RoutedEventArgs e){if(page>0){page--;Render();}}
+ void Next_Click(object s,RoutedEventArgs e){if(page==5){DialogResult=true;Close();return;}page++;Render();}
+}
