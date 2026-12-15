@@ -37,8 +37,8 @@ public class SteamService {
    string name=(string?)node.Element("name")??"Steam game";
    string app=(string?)node.Element("appID")??(string?)node.Element("appid")??"";
    if(uint.TryParse(app,out uint appId)) {
-    long minutes=long.TryParse((string?)node.Element("hoursOnRecord"),out long h)?(long)(h*60):0;
-    result.Add(new Game{Name=name,SteamAppId=appId,TotalSeconds=minutes*60});
+    decimal hours=decimal.TryParse((string?)node.Element("hoursOnRecord"),System.Globalization.NumberStyles.Any,System.Globalization.CultureInfo.InvariantCulture,out decimal h)?h:0;
+    result.Add(new Game{Name=name,SteamAppId=appId,TotalSeconds=(long)(hours*3600)});
    }
   }
   return result;
