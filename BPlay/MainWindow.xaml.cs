@@ -291,7 +291,15 @@ public partial class MainWindow : Window
                     existing.Name = game.Name;
                     existing.ImageUrl = game.ImageUrl;
                     existing.Description = game.Description;
-                    existing.ExePath = game.ExePath;\n                    existing.InstallDirectory = game.InstallDirectory;\n                    existing.Source = game.Source;\n                    existing.HeroImageUrl = game.HeroImageUrl;\n                    existing.Developer = game.Developer;\n                    existing.Publisher = game.Publisher;\n                    existing.Genre = game.Genre;\n                    existing.ReleaseDate = game.ReleaseDate;\n                    existing.StoreUrl = game.StoreUrl;
+                    existing.ExePath = game.ExePath;
+                    existing.InstallDirectory = game.InstallDirectory;
+                    existing.Source = game.Source;
+                    existing.HeroImageUrl = game.HeroImageUrl;
+                    existing.Developer = game.Developer;
+                    existing.Publisher = game.Publisher;
+                    existing.Genre = game.Genre;
+                    existing.ReleaseDate = game.ReleaseDate;
+                    existing.StoreUrl = game.StoreUrl;
                 }
             }
 
@@ -393,6 +401,4 @@ public partial class MainWindow : Window
         if (GameCountText != null) GameCountText.Text = $"{filtered.Count} ИГР";
     }
 
-} ИГР";
-    }
 }
