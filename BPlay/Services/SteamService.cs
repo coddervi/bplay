@@ -32,12 +32,11 @@ public sealed class SteamService
                     string gameFolder = Path.Combine(steamApps, "common", installDir);
                     string cache = Path.Combine(steamRoot, "appcache", "librarycache");
 
-                    string? artwork = FindArtwork(cache, appId);
                     results[appId] = new Game
                     {
                         Name = name,
                         SteamAppId = appId,
-                        ImageUrl = artwork,
+                        ImageUrl = FindArtwork(cache, appId),
                         Description = Directory.Exists(gameFolder)
                             ? "Установлена в Steam · " + installDir
                             : "Запись найдена в локальной библиотеке Steam"
@@ -76,11 +75,8 @@ public sealed class SteamService
             try
             {
                 string content = File.ReadAllText(folders);
-                foreach (Match match in Regex.Matches(content, "\\\"path\\\"\\s*\\\"([^\\\"]+)\\\"", RegexOptions.IgnoreCase))
-                {
-                    string path = match.Groups[1].Value.Replace(@"\\", @"\");
-                    AddRoot(path);
-                }
+                foreach (Match match in Regex.Matches(content, "\"path\"\\s*\"([^\"]+)\"", RegexOptions.IgnoreCase))
+                    AddRoot(match.Groups[1].Value.Replace(@"\\", @"\"));
             }
             catch { }
         }
@@ -97,9 +93,9 @@ public sealed class SteamService
 
     private static string? ReadVdfValue(string content, string key)
     {
-        var match = Regex.Match(content, "\\\"" + Regex.Escape(key) + "\\\"\\s*\\\"((?:\\\\.|[^\\\"])*)\\\"", RegexOptions.IgnoreCase);
+        var match = Regex.Match(content, "\"" + Regex.Escape(key) + "\"\\s*\"((?:\\\\.|[^\"])*)\"", RegexOptions.IgnoreCase);
         if (!match.Success) return null;
-        return match.Groups[1].Value.Replace("\\\"", "\\\"").Replace("\\\\", "\\");
+        return match.Groups[1].Value.Replace("\\\"", "\"").Replace("\\\\", "\\");
     }
 
     private static string? FindArtwork(string cacheFolder, uint appId)
