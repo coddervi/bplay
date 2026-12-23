@@ -18,6 +18,40 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Generate BPlay icon
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force BPlay/Assets | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          $bmp = [System.Drawing.Bitmap]::new(256,256)
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $g.Clear([System.Drawing.Color]::FromArgb(13,14,25))
+          $rect = [System.Drawing.Rectangle]::new(12,12,232,232)
+          $path = [System.Drawing.Drawing2D.GraphicsPath]::new()
+          $r = 54
+          $path.AddArc(12,12,$r,$r,180,90); $path.AddArc(244-$r,12,$r,$r,270,90)
+          $path.AddArc(244-$r,244-$r,$r,$r,0,90); $path.AddArc(12,244-$r,$r,$r,90,90); $path.CloseFigure()
+          $brush = [System.Drawing.Drawing2D.LinearGradientBrush]::new($rect,[System.Drawing.Color]::FromArgb(111,76,230),[System.Drawing.Color]::FromArgb(39,125,190),35)
+          $g.FillPath($brush,$path)
+          $pen = [System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(190,220,210,255),4)
+          $g.DrawPath($pen,$path)
+          $font = [System.Drawing.Font]::new('Arial',142,[System.Drawing.FontStyle]::Bold,[System.Drawing.GraphicsUnit]::Pixel)
+          $sf = [System.Drawing.StringFormat]::new(); $sf.Alignment = 'Center'; $sf.LineAlignment = 'Center'
+          $g.DrawString('B',$font,[System.Drawing.Brushes]::White,[System.Drawing.RectangleF]::new(25,27,206,196),$sf)
+          $tri = [System.Drawing.Point[]]@([System.Drawing.Point]::new(143,91),[System.Drawing.Point]::new(143,165),[System.Drawing.Point]::new(202,128))
+          $g.FillPolygon([System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(125,205,255)),$tri)
+          $bmp.Save((Join-Path (Get-Location) 'BPlay/Assets/BPlay.png'),[System.Drawing.Imaging.ImageFormat]::Png)
+          $ms = [System.IO.MemoryStream]::new()
+          $bmp.Save($ms,[System.Drawing.Imaging.ImageFormat]::Png)
+          $png = $ms.ToArray()
+          $ico = [System.IO.MemoryStream]::new()
+          $bw = [System.IO.BinaryWriter]::new($ico)
+          $bw.Write([UInt16]0); $bw.Write([UInt16]1); $bw.Write([UInt16]1)
+          $bw.Write([Byte]0); $bw.Write([Byte]0); $bw.Write([Byte]0); $bw.Write([Byte]0)
+          $bw.Write([UInt16]1); $bw.Write([UInt16]32); $bw.Write([UInt32]$png.Length); $bw.Write([UInt32]22); $bw.Write($png)
+          [System.IO.File]::WriteAllBytes((Join-Path (Get-Location) 'BPlay/Assets/BPlay.ico'),$ico.ToArray())
+          $g.Dispose(); $bmp.Dispose(); $brush.Dispose(); $pen.Dispose(); $font.Dispose(); $path.Dispose(); $ms.Dispose(); $ico.Dispose()
       - name: Restore
         run: dotnet restore BPlay/BPlay.csproj
       - name: Publish single-file EXE
