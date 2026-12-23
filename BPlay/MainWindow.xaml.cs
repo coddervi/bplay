@@ -198,7 +198,7 @@ public partial class MainWindow : Window
     private void Refresh()
     {
         GamesList.ItemsSource = null;
-        GamesList.ItemsSource = store.Games.ToList();
+        GamesList.ItemsSource = store.Games.ToList();\n        if (GameCountText != null) GameCountText.Text = $"{store.Games.Count} ИГР";
     }
 
     private void UpdatePlusStatus()
@@ -212,7 +212,7 @@ public partial class MainWindow : Window
         var dialog = new OpenFileDialog { Filter = "Программы (*.exe)|*.exe", Title = "Выбери игру" };
         if (dialog.ShowDialog() == true)
         {
-            store.Games.Add(new Game { Name = System.IO.Path.GetFileNameWithoutExtension(dialog.FileName), ExePath = dialog.FileName });
+            store.Games.Add(new Game { Name = System.IO.Path.GetFileNameWithoutExtension(dialog.FileName), ExePath = dialog.FileName, InstallDirectory = Path.GetDirectoryName(dialog.FileName), Source = "Добавлена вручную", Description = "Локальная игра, добавленная в библиотеку BPlay." });
             store.SaveGames();
             Refresh();
         }
@@ -235,13 +235,13 @@ public partial class MainWindow : Window
                     existing.Name = game.Name;
                     existing.ImageUrl = game.ImageUrl;
                     existing.Description = game.Description;
-                    existing.ExePath = null;
+                    existing.ExePath = game.ExePath;\n                    existing.InstallDirectory = game.InstallDirectory;\n                    existing.Source = game.Source;\n                    existing.HeroImageUrl = game.HeroImageUrl;\n                    existing.Developer = game.Developer;\n                    existing.Publisher = game.Publisher;\n                    existing.Genre = game.Genre;\n                    existing.ReleaseDate = game.ReleaseDate;\n                    existing.StoreUrl = game.StoreUrl;
                 }
             }
 
             store.SaveGames();
             Refresh();
-            StatusText.Text = games.Count == 0 ? "Steam не найден или установленные игры не обнаружены" : "Steam · найдено установленных игр: " + games.Count;
+            StatusText.Text = games.Count == 0 ? "Игры не найдены. Добавь игру вручную или проверь папки установки." : $"В BPlay импортировано игр: {games.Count}";
         }
         catch (Exception ex)
         {
@@ -284,7 +284,7 @@ public partial class MainWindow : Window
                     try { process.PriorityClass = ProcessPriorityClass.AboveNormal; } catch { }
                 }
             }
-            else { MessageBox.Show("Путь к EXE не найден."); return; }
+            else if (game.SteamAppId.HasValue)\n                Process.Start(new ProcessStartInfo("steam://run/" + game.SteamAppId.Value) { UseShellExecute = true });\n            else { MessageBox.Show("Исполняемый файл игры не найден. Открой «Подробнее» и проверь путь установки."); return; }
 
             active = game;
             started = DateTime.Now;
@@ -319,6 +319,6 @@ public partial class MainWindow : Window
     {
         if (GamesList == null || SearchBox == null) return;
         string query = SearchBox.Text;
-        GamesList.ItemsSource = store.Games.Where(g => g.Name.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        var filtered = store.Games.Where(g => g.Name.Contains(query, StringComparison.OrdinalIgnoreCase) || (g.Developer?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();\n        GamesList.ItemsSource = filtered;\n        GameCountText.Text = $"{filtered.Count} ИГР";
     }
 }
