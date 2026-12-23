@@ -1,8 +1,8 @@
 name: Publish BPlay Release
 on:
   push:
-    tags:
-      - "v2.1*"
+    branches:
+      - "feature/bplay-2-steam-plus-booster"
 permissions:
   contents: write
 jobs:
@@ -47,13 +47,13 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: v2.1.0
+          target_commitish: ${{ github.sha }}
           name: BPlay 2.1
           generate_release_notes: true
           body: |
             ## BPlay 2.1
             - Обновлённая иконка приложения и EXE.
             - Версия приложения: 2.1.0.
-            - Автоматическая проверка GitHub Releases при запуске.
             - Портативная сборка для Windows 10/11 x64.
           files: publish/BPlay.exe
