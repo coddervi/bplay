@@ -1,1 +1,163 @@
-<Window x:Class="BPlay.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="BPlay" Width="1120" Height="720" MinWidth="900" MinHeight="600" Background="#101116" Foreground="White"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="235"/><ColumnDefinition/></Grid.ColumnDefinitions><Border Background="#171922" Padding="18"><DockPanel><StackPanel><TextBlock Text="BPLAY" FontSize="25" FontWeight="Bold" Foreground="#A994FF" Margin="8,8,0,30"/><Button Content="＋  Добавить игру" Click="AddGame_Click"/><Button Content="Подключить Steam" Click="Steam_Click"/><Button Content="Discord Rich Presence" Click="Discord_Click"/><TextBlock Text="БИБЛИОТЕКА" Foreground="#777989" FontSize="11" Margin="10,30,0,8"/><TextBlock Text="Все игры" FontSize="15" Margin="10,4"/></StackPanel><TextBlock DockPanel.Dock="Bottom" Text="BPlay · v1.0" Foreground="#777989" Margin="8"/></DockPanel></Border><Grid Grid.Column="1" Margin="28"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions><StackPanel><TextBlock Text="Твоя библиотека" FontSize="30" FontWeight="Bold"/><TextBlock x:Name="StatusText" Text="Готов к игре" Foreground="#9B9DAB" Margin="0,5,0,18"/></StackPanel><TextBox x:Name="SearchBox" Grid.Row="1" Height="40" ToolTip="Поиск игры" TextChanged="Search_Changed"/><ListView x:Name="GamesList" Grid.Row="2" Background="#171922" BorderThickness="0" Foreground="White" Margin="0,14,0,0"><ListView.ItemTemplate><DataTemplate><Border Background="#20222D" CornerRadius="9" Padding="15" Margin="5"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding PlaytimeText,StringFormat=Время: {0}}" Foreground="#999BAA" Margin="0,5,0,0"/></StackPanel><Button Grid.Column="1" Content="Запустить" Tag="{Binding}" Click="Launch_Click"/><Button Grid.Column="2" Content="Удалить" Tag="{Binding}" Click="Delete_Click"/></Grid></Border></DataTemplate></ListView.ItemTemplate></ListView></Grid></Grid></Window>
+<Window x:Class="BPlay.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BPlay 2.1" Icon="Assets/BPlay.ico" Width="1400" Height="900" MinWidth="1100" MinHeight="720"
+        WindowStyle="None" ResizeMode="CanResize" Background="#0C0D12"
+        Foreground="#F5F5FA" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <SolidColorBrush x:Key="Panel" Color="#171923"/>
+    <SolidColorBrush x:Key="Panel2" Color="#202331"/>
+    <SolidColorBrush x:Key="Muted" Color="#9295A7"/>
+    <Style x:Key="NavButton" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#B9BBC8"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Padding" Value="14,12"/>
+      <Setter Property="Margin" Value="0,3"/><Setter Property="FontSize" Value="14"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="11" Padding="{TemplateBinding Padding}">
+          <ContentPresenter VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#282A39"/><Setter Property="Foreground" Value="White"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.72"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="ActionButton" TargetType="Button">
+      <Setter Property="Background" Value="#7657F6"/><Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="16,10"/>
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Chrome" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Opacity" Value="0.86"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97"/></Setter.Value></Setter></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#1C1F2B"/><Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="14,12"/>
+      <Setter Property="FontSize" Value="14"/>
+    </Style>
+    <Style TargetType="ListViewItem">
+      <Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="RenderTransform"><Setter.Value><TranslateTransform Y="12"/></Setter.Value></Setter>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListViewItem">
+        <ContentPresenter/>
+        <ControlTemplate.Triggers>
+          <EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard>
+            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.28"/>
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="12" To="0" Duration="0:0:0.32"/>
+          </Storyboard></BeginStoryboard></EventTrigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Border Background="#0C0D12" BorderBrush="#292B3A" BorderThickness="1" CornerRadius="16">
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <Border Grid.Row="0" Background="#11131B" CornerRadius="15,15,0,0" MouseLeftButtonDown="WindowDrag">
+        <Grid Margin="16,0">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Image Source="Assets/BPlay.png" Width="30" Height="30" Stretch="Uniform" Margin="0,0,9,0"/>
+            <TextBlock Text="BPLAY" FontWeight="Bold" FontSize="13" Foreground="#C5B7FF" VerticalAlignment="Center"/>
+            <TextBlock Text="  /  GAME LIBRARY" FontSize="10" Foreground="#777B8F" VerticalAlignment="Center"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="—" Width="42" Click="Minimize_Click" Background="Transparent" Foreground="#B8BAC7" BorderThickness="0"/>
+            <Button Content="□" Width="42" Click="Maximize_Click" Background="Transparent" Foreground="#B8BAC7" BorderThickness="0"/>
+            <Button Content="×" Width="42" Click="CloseWindow_Click" Background="Transparent" Foreground="#E9A0A8" BorderThickness="0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="244"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="#13151D" Padding="18">
+          <DockPanel LastChildFill="True">
+            <StackPanel>
+              <TextBlock Text="ТВОЯ ПЛАТФОРМА" Foreground="#777B8F" FontSize="10" FontWeight="Bold" Margin="8,14,0,12"/>
+              <Button Style="{StaticResource NavButton}" Click="ShowAll_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="17" Width="30"/><TextBlock Text="Все игры"/></StackPanel></Button>
+              <Button Style="{StaticResource NavButton}" Click="AddGame_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="17" Width="30"/><TextBlock Text="Добавить игру"/></StackPanel></Button>
+              <Button Style="{StaticResource NavButton}" Click="Steam_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="17" Width="30"/><TextBlock Text="Импорт установленных"/></StackPanel></Button>
+              <TextBlock Text="ИНСТРУМЕНТЫ" Foreground="#777B8F" FontSize="10" FontWeight="Bold" Margin="8,28,0,12"/>
+              <Button Style="{StaticResource NavButton}" Click="Booster_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="17" Width="30"/><TextBlock Text="BPlay Booster"/></StackPanel></Button>
+              <Button Style="{StaticResource NavButton}" Click="Plus_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE734;" FontFamily="Segoe MDL2 Assets" FontSize="17" Width="30"/><TextBlock Text="BPLAY PLUS"/></StackPanel></Button>
+              <Button Style="{StaticResource NavButton}" Click="CheckUpdates_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="17" Width="30"/><TextBlock Text="Обновления"/></StackPanel></Button>
+              <Button Style="{StaticResource NavButton}" Click="Profile_Click"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="17" Width="30"/><TextBlock Text="BPLAY ID"/></StackPanel></Button>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Bottom" Margin="6,0,6,8">
+              <TextBlock x:Name="PlusStatusText" Text="BPLAY PLUS · Не активна" Foreground="#B6A3FF" FontSize="11" Margin="0,0,0,8"/>
+              <TextBlock Text="BPlay · v2.1" Foreground="#777B8F" FontSize="11"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <Grid Grid.Column="1" Margin="30,26,30,26">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <Grid Margin="0,0,0,22">
+            <StackPanel>
+              <TextBlock Text="Игровая библиотека" FontSize="30" FontWeight="Bold"/>
+              <TextBlock x:Name="StatusText" Text="Твоя коллекция в одном месте" Foreground="#9295A7" Margin="0,6,0,0"/>
+            </StackPanel>
+            <Border Background="#1B1D29" CornerRadius="12" Padding="12,8" HorizontalAlignment="Right" VerticalAlignment="Top">
+              <TextBlock Text="●  BPLAY 2.1" Foreground="#B6A3FF" FontSize="11" FontWeight="Bold"/>
+            </Border>
+          </Grid>
+          <StackPanel Grid.Row="1" Margin="0,0,0,18">
+            <TextBlock Text="ОТКРОЙ СВОЮ ИГРУ" Foreground="#777B8F" FontSize="10" FontWeight="Bold" Margin="2,0,0,9"/>
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <StackPanel Orientation="Horizontal">
+                <Button Tag="0" Click="Story_Click" Width="220" Height="108" Padding="14" Margin="0,0,10,0" Background="#33265D"><StackPanel VerticalAlignment="Center"><TextBlock Text="BPLAY 2.1" Foreground="#D8CCFF" FontSize="10"/><TextBlock Text="Твоя библиотека" FontSize="19" FontWeight="Bold" Margin="0,7,0,2"/><TextBlock Text="Игры собраны в одном месте" Foreground="#C8BDEB" FontSize="11"/></StackPanel></Button>
+                <Button Tag="1" Click="Story_Click" Width="220" Height="108" Padding="14" Margin="0,0,10,0" Background="#1E4848"><StackPanel VerticalAlignment="Center"><TextBlock Text="ОБЛОЖКИ" Foreground="#C5F7E9" FontSize="10"/><TextBlock Text="Красивые карточки" FontSize="18" FontWeight="Bold" Margin="0,7,0,2"/><TextBlock Text="Загрузка изображений из сети" Foreground="#D0E8E3" FontSize="11"/></StackPanel></Button>
+                <Button Tag="2" Click="Story_Click" Width="220" Height="108" Padding="14" Margin="0,0,10,0" Background="#4C3029"><StackPanel VerticalAlignment="Center"><TextBlock Text="ПРОФИЛИ ИГР" Foreground="#FFE2CF" FontSize="10"/><TextBlock Text="Вся информация" FontSize="19" FontWeight="Bold" Margin="0,7,0,2"/><TextBlock Text="Описание, разработчик и другое" Foreground="#F1D9CE" FontSize="11"/></StackPanel></Button>
+              </StackPanel>
+            </ScrollViewer>
+          </StackPanel>
+          <Grid Grid.Row="2" Margin="0,0,0,14">
+            <Border Background="#1B1E29" CornerRadius="12">
+              <Grid>
+                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="#85899B" VerticalAlignment="Center" Margin="15,0,0,0" FontSize="15"/>
+                <TextBox x:Name="SearchBox" Height="44" Padding="42,11,14,11" Background="Transparent" TextChanged="Search_Changed" ToolTip="Поиск по библиотеке"/>
+              </Grid>
+            </Border>
+            <TextBlock x:Name="GameCountText" Text="0 ИГР" Foreground="#85899B" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" FontSize="10" IsHitTestVisible="False"/>
+          </Grid>
+          <ListView x:Name="GamesList" Grid.Row="3" Background="Transparent" BorderThickness="0" Foreground="White" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListView.ItemsPanel><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></ListView.ItemsPanel>
+            <ListView.ItemTemplate>
+              <DataTemplate>
+                <Border Background="#191C26" CornerRadius="15" Padding="12" Margin="0,0,0,11" BorderBrush="#282B39" BorderThickness="1">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Border Width="112" Height="132" CornerRadius="10" ClipToBounds="True" Background="#292C3A">
+                      <Grid>
+                        <Image Source="{Binding ImageUrl}" Stretch="UniformToFill" ImageFailed="GameImage_Failed"/>
+                        <TextBlock Text="B" FontSize="42" FontWeight="Bold" Foreground="#777B8F" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+                      </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="17,4,12,4" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding Description}" Foreground="#A5A8B7" Margin="0,7,0,8" TextWrapping="Wrap" MaxHeight="38" TextTrimming="CharacterEllipsis"/>
+                      <WrapPanel>
+                        <TextBlock Text="{Binding Source}" Foreground="#B6A3FF" FontSize="10" Margin="0,0,12,0"/>
+                        <TextBlock Text="{Binding PlaytimeText, StringFormat=Время: {0}}" Foreground="#85899B" FontSize="10" Margin="0,0,12,0"/>
+                        <TextBlock Text="{Binding LastPlayedText, StringFormat=Последний запуск: {0}}" Foreground="#85899B" FontSize="10"/>
+                      </WrapPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
+                      <Button Content="Подробнее" Tag="{Binding}" Click="Details_Click" Background="#292C3A" Foreground="#DADBE4" Padding="13,10" Margin="3"/>
+                      <Button Content="Играть" Tag="{Binding}" Click="Launch_Click" Style="{StaticResource ActionButton}" Margin="3"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListView.ItemTemplate>
+          </ListView>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>
