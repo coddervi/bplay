@@ -195,10 +195,48 @@ public partial class MainWindow : Window
         viewer.ShowDialog();
     }
 
+
+    private void WindowDrag(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            try { DragMove(); } catch { }
+        }
+    }
+
+    private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void Maximize_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    private void CloseWindow_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void ShowAll_Click(object sender, RoutedEventArgs e)
+    {
+        SearchBox.Text = "";
+        Refresh();
+        StatusText.Text = "Вся твоя коллекция игр";
+    }
+
+    private void GameImage_Failed(object sender, ExceptionRoutedEventArgs e)
+    {
+        if (sender is Image image && image.Parent is Grid grid && grid.Children.Count > 1)
+            grid.Children[1].Visibility = Visibility.Visible;
+        if (sender is Image failed) failed.Source = null;
+    }
+
+    private void Details_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as Button)?.Tag is Game game)
+        {
+            var details = new GameDetailsWindow(game) { Owner = this };
+            details.ShowDialog();
+        }
+    }
+
     private void Refresh()
     {
         GamesList.ItemsSource = null;
-        GamesList.ItemsSource = store.Games.ToList();\n        if (GameCountText != null) GameCountText.Text = $"{store.Games.Count} ИГР";
+        GamesList.ItemsSource = store.Games.ToList();
+        if (GameCountText != null) GameCountText.Text = $"{store.Games.Count} ИГР";\n        if (GameCountText != null) GameCountText.Text = $"{store.Games.Count} ИГР";
     }
 
     private void UpdatePlusStatus()
@@ -224,8 +262,9 @@ public partial class MainWindow : Window
     {
         try
         {
-            StatusText.Text = "Ищем установленные игры Steam…";
+            StatusText.Text = "Импортируем установленные игры в библиотеку BPlay…";
             var games = await steam.ScanInstalledGamesAsync();
+            await steam.EnrichMetadataAsync(games);
             foreach (var game in games)
             {
                 var existing = store.Games.FirstOrDefault(x => x.SteamAppId == game.SteamAppId);
