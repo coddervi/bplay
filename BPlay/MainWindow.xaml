@@ -9,6 +9,7 @@
           <Button Content="＋  Добавить игру" Click="AddGame_Click" HorizontalContentAlignment="Left"/>
           <Button Content="⚡  BPlay Booster" Click="Booster_Click" HorizontalContentAlignment="Left"/>
           <Button Content="✦  BPLAY PLUS" Click="Plus_Click" Background="#55419A" HorizontalContentAlignment="Left"/>
+          <Button Content="↻  Проверить обновления" Click="CheckUpdates_Click" HorizontalContentAlignment="Left"/>
           <TextBlock Text="БИБЛИОТЕКА" Foreground="#777989" FontSize="11" Margin="12,32,0,9"/>
           <Border Background="#29243E" CornerRadius="12" Padding="12,10" Margin="3,0">
             <TextBlock Text="▦   Все игры" FontSize="14" Foreground="#D9D0FF"/>

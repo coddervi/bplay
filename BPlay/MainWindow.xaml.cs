@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -43,6 +44,52 @@ public partial class MainWindow : Window
         Refresh();
         UpdatePlusStatus();
         await RefreshSteamLibraryAsync();
+        _ = CheckForUpdatesAsync(false);
+    }
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(true);
+
+    private async Task CheckForUpdatesAsync(bool showNoUpdate)
+    {
+        try
+        {
+            var service = new UpdateService();
+            var release = await service.CheckAsync();
+            if (release == null)
+            {
+                if (showNoUpdate) MessageBox.Show("В репозитории пока нет опубликованных GitHub Releases. Как только выйдет релиз с номером версии и файлами, BPlay сможет его обнаружить.", "BPlay · Обновления", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var current = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(2, 0, 0);
+            if (release.Version <= current)
+            {
+                if (showNoUpdate) MessageBox.Show($"У тебя установлена последняя версия BPlay {current}.", "BPlay · Обновления", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            string notes = string.IsNullOrWhiteSpace(release.Notes) ? "Описание изменений в этом релизе не добавлено." : release.Notes.Trim();
+            if (notes.Length > 2400) notes = notes[..2400] + "\n…";
+            string prompt = $"Доступна новая версия BPlay!\n\nУстановлена: {current}\nНовая версия: {release.Tag}\n\nЧто нового:\n{notes}\n\nСкачать обновление сейчас?";
+            if (MessageBox.Show(prompt, "BPlay · Доступно обновление", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes) return;
+
+            if (release.Assets.Count == 0)
+            {
+                Process.Start(new ProcessStartInfo(release.HtmlUrl) { UseShellExecute = true });
+                return;
+            }
+
+            StatusText.Text = $"Скачиваем BPlay {release.Tag}…";
+            string downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "BPlay Updates");
+            string file = await service.DownloadAsync(release, downloads);
+            UpdateService.OpenDownloadedFile(file);
+            StatusText.Text = $"Обновление {release.Tag} скачано";
+            MessageBox.Show($"Файл обновления скачан:\n{file}\n\nЕсли это ZIP-архив, распакуй его и замени файлы BPlay после закрытия приложения.", "BPlay · Загрузка завершена", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            if (showNoUpdate) MessageBox.Show("Не удалось проверить или скачать обновление.\n" + ex.Message, "BPlay · Обновления", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     private void Story_Click(object sender, RoutedEventArgs e)
