@@ -1,7 +1,12 @@
 name: Build BPlay
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - feature/bplay-2-steam-plus-booster
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,10 +18,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - run: dotnet restore BPlay/BPlay.csproj
+      - name: Restore
+        run: dotnet restore BPlay/BPlay.csproj
       - name: Publish single-file EXE
         run: dotnet publish BPlay/BPlay.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
-      - uses: actions/upload-artifact@v4
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
         with:
           name: BPlay-Windows-x64
           path: publish/BPlay.exe
