@@ -1,16 +1,37 @@
 using System.Windows;
+
 namespace BPlay;
-public partial class OnboardingWindow:Window{
- int page=0;
- readonly (string title,string body)[] pages=[
- ("Добро пожаловать в BPlay","Твоя игровая библиотека в одном месте. Запускай игры и следи за временем."),
- ("Подключи Steam","Войди через официальную страницу Steam Community. Пароль остаётся на стороне Steam. Библиотека импортируется через Steam Web API."),
- ("Discord Rich Presence","BPlay сможет показывать текущую игру в Discord. Для публикации статуса нужен зарегистрированный Discord Application ID, который будет встроен в приложение — вводить ключи в лаунчере не придётся."),
- ("Учёт игрового времени","BPlay считает время для игр, запущенных через лаунчер."),
- ("Добавь свои игры","Добавляй локальные EXE-файлы и запускай их из общей библиотеки."),
- ("Всё готово!","Настройка завершена. Можно подключить Steam и Discord позже.")];
- public OnboardingWindow(Services.Store s){InitializeComponent();Render();}
- void Render(){var p=pages[page];StepTitle.Text=p.title;StepBody.Text=p.body;Counter.Text=(page+1)+" / 6";BackButton.IsEnabled=page>0;NextButton.Content=page==5?"Начать":"Далее";}
- void Back_Click(object s,RoutedEventArgs e){if(page>0){page--;Render();}}
- void Next_Click(object s,RoutedEventArgs e){if(page==5){DialogResult=true;Close();return;}page++;Render();}
+
+public partial class OnboardingWindow : Window
+{
+    private int page;
+    private readonly (string title, string body)[] pages =
+    [
+        ("Добро пожаловать в BPlay", "Твоя игровая библиотека в одном месте. Запускай игры и следи за временем."),
+        ("Подключи Steam", "Войди через официальную страницу Steam Community. Пароль остаётся на стороне Steam. Библиотека и данные игр импортируются из Steam."),
+        ("BPLAY PLUS", "Дополнительные возможности и BPlay Booster. Покупка подписки временно недоступна в некоторых регионах."),
+        ("Учёт игрового времени", "BPlay считает время для игр, запущенных через лаунчер."),
+        ("Добавь свои игры", "Добавляй локальные EXE-файлы и запускай их из общей библиотеки."),
+        ("Всё готово!", "Настройка завершена. Подключи Steam и настрой BPlay позже.")
+    ];
+
+    public OnboardingWindow(Services.Store store) { InitializeComponent(); Render(); }
+
+    private void Render()
+    {
+        var current = pages[page];
+        StepTitle.Text = current.title;
+        StepBody.Text = current.body;
+        Counter.Text = (page + 1) + " / 6";
+        BackButton.IsEnabled = page > 0;
+        NextButton.Content = page == 5 ? "Начать" : "Далее";
+    }
+
+    private void Back_Click(object sender, RoutedEventArgs e) { if (page > 0) { page--; Render(); } }
+    private void Next_Click(object sender, RoutedEventArgs e)
+    {
+        if (page == 5) { DialogResult = true; Close(); return; }
+        page++;
+        Render();
+    }
 }
