@@ -34,7 +34,7 @@
                 <Border Grid.Column="0" Height="108" CornerRadius="8" ClipToBounds="True" Background="#303342">
                   <Grid>
                     <Image Source="{Binding ImageUrl}" Stretch="UniformToFill"/>
-                    <TextBlock Text="BPLAY" Foreground="#777989" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    
                   </Grid>
                 </Border>
                 <StackPanel Grid.Column="1" Margin="16,2,12,2" VerticalAlignment="Center">
