@@ -42,19 +42,19 @@
         <TextBlock Text="НОВОСТИ И ОБНОВЛЕНИЯ" Foreground="#898B9A" FontSize="11" FontWeight="SemiBold" Margin="2,0,0,10"/>
         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" CanContentScroll="False" PanningMode="HorizontalOnly">
           <StackPanel Orientation="Horizontal">
-            <Button Tag="0" Click="Story_Click" Width="218" Height="116" Padding="14" Margin="0,0,12,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Background="#382B66">
+            <Button Tag="0" Click="Story_Click" Width="218" Height="116" Padding="14" Margin="0,0,12,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
               <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#6546B8" Offset="0"/><GradientStop Color="#25213F" Offset="1"/></LinearGradientBrush></Button.Background>
               <StackPanel VerticalAlignment="Center"><TextBlock Text="✦  ОБНОВЛЕНИЕ" FontSize="10" Foreground="#E1D8FF"/><TextBlock Text="BPlay 2.0" FontSize="21" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Новый внешний вид лаунчера" FontSize="11" Foreground="#D2C9ED"/></StackPanel>
             </Button>
-            <Button Tag="1" Click="Story_Click" Width="218" Height="116" Padding="14" Margin="0,0,12,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Background="#245A59">
+            <Button Tag="1" Click="Story_Click" Width="218" Height="116" Padding="14" Margin="0,0,12,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
               <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#287E79" Offset="0"/><GradientStop Color="#19363F" Offset="1"/></LinearGradientBrush></Button.Background>
               <StackPanel VerticalAlignment="Center"><TextBlock Text="STEAM" FontSize="10" Foreground="#C5F7E9"/><TextBlock Text="Автобиблиотека" FontSize="19" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Игры находятся сами при запуске" FontSize="11" Foreground="#D0E8E3"/></StackPanel>
             </Button>
-            <Button Tag="2" Click="Story_Click" Width="218" Height="116" Padding="14" Margin="0,0,12,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Background="#67402F">
+            <Button Tag="2" Click="Story_Click" Width="218" Height="116" Padding="14" Margin="0,0,12,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
               <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#A85F3D" Offset="0"/><GradientStop Color="#422A31" Offset="1"/></LinearGradientBrush></Button.Background>
               <StackPanel VerticalAlignment="Center"><TextBlock Text="ИНТЕРФЕЙС" FontSize="10" Foreground="#FFE2CF"/><TextBlock Text="Новый дизайн" FontSize="20" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Скругления, анимации и удобство" FontSize="11" Foreground="#F1D9CE"/></StackPanel>
             </Button>
-            <Button Tag="3" Click="Story_Click" Width="218" Height="116" Padding="14" Margin="0,0,4,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Background="#34466B">
+            <Button Tag="3" Click="Story_Click" Width="218" Height="116" Padding="14" Margin="0,0,4,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
               <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#476DA8" Offset="0"/><GradientStop Color="#242B49" Offset="1"/></LinearGradientBrush></Button.Background>
               <StackPanel VerticalAlignment="Center"><TextBlock Text="В ПЛАНАХ" FontSize="10" Foreground="#D9E7FF"/><TextBlock Text="Что дальше?" FontSize="20" FontWeight="Bold" Margin="0,8,0,2"/><TextBlock Text="Следи за будущими обновлениями" FontSize="11" Foreground="#D5E0F2"/></StackPanel>
             </Button>
