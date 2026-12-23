@@ -236,7 +236,7 @@ public partial class MainWindow : Window
     {
         GamesList.ItemsSource = null;
         GamesList.ItemsSource = store.Games.ToList();
-        if (GameCountText != null) GameCountText.Text = $"{store.Games.Count} ИГР";\n        if (GameCountText != null) GameCountText.Text = $"{store.Games.Count} ИГР";
+        if (GameCountText != null) GameCountText.Text = $"{store.Games.Count} ИГР";
     }
 
     private void UpdatePlusStatus()
@@ -313,17 +313,27 @@ public partial class MainWindow : Window
         SaveSession();
         try
         {
-            if (game.SteamAppId.HasValue)
-                Process.Start(new ProcessStartInfo("steam://run/" + game.SteamAppId.Value) { UseShellExecute = true });
-            else if (!string.IsNullOrWhiteSpace(game.ExePath) && File.Exists(game.ExePath))
+            if (!string.IsNullOrWhiteSpace(game.ExePath) && File.Exists(game.ExePath))
             {
-                var process = Process.Start(new ProcessStartInfo(game.ExePath) { UseShellExecute = true });
+                var process = Process.Start(new ProcessStartInfo(game.ExePath)
+                {
+                    WorkingDirectory = game.InstallDirectory ?? Path.GetDirectoryName(game.ExePath) ?? Environment.CurrentDirectory,
+                    UseShellExecute = true
+                });
                 if (process != null && store.Get("PlusActive") == "true" && store.Get("BoosterEnabled") == "true")
                 {
                     try { process.PriorityClass = ProcessPriorityClass.AboveNormal; } catch { }
                 }
             }
-            else if (game.SteamAppId.HasValue)\n                Process.Start(new ProcessStartInfo("steam://run/" + game.SteamAppId.Value) { UseShellExecute = true });\n            else { MessageBox.Show("Исполняемый файл игры не найден. Открой «Подробнее» и проверь путь установки."); return; }
+            else if (game.SteamAppId.HasValue)
+            {
+                Process.Start(new ProcessStartInfo("steam://run/" + game.SteamAppId.Value) { UseShellExecute = true });
+            }
+            else
+            {
+                MessageBox.Show("Исполняемый файл игры не найден. Удали запись и добавь правильный EXE через «Добавить игру».", "BPlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
 
             active = game;
             started = DateTime.Now;
@@ -358,6 +368,14 @@ public partial class MainWindow : Window
     {
         if (GamesList == null || SearchBox == null) return;
         string query = SearchBox.Text;
-        var filtered = store.Games.Where(g => g.Name.Contains(query, StringComparison.OrdinalIgnoreCase) || (g.Developer?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();\n        GamesList.ItemsSource = filtered;\n        GameCountText.Text = $"{filtered.Count} ИГР";
+        var filtered = store.Games.Where(g =>
+            g.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            (g.Developer?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) ||
+            (g.Publisher?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+        GamesList.ItemsSource = filtered;
+        if (GameCountText != null) GameCountText.Text = $"{filtered.Count} ИГР";
+    }
+
+} ИГР";
     }
 }
