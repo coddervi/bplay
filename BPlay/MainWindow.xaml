@@ -5,8 +5,8 @@
       <DockPanel>
         <StackPanel>
           <TextBlock Text="BPLAY" FontSize="26" FontWeight="Bold" Foreground="#A994FF" Margin="8,8,0,30"/>
+          <Button Content="⟳  Обновить библиотеку Steam" Click="Steam_Click"/>
           <Button Content="＋  Добавить игру" Click="AddGame_Click"/>
-          <Button Content="Подключить Steam" Click="Steam_Click"/>
           <Button Content="⚡  BPlay Booster" Click="Booster_Click"/>
           <Button Content="✦  BPLAY PLUS" Click="Plus_Click" Background="#51408E"/>
           <TextBlock Text="БИБЛИОТЕКА" Foreground="#777989" FontSize="11" Margin="10,30,0,8"/>
@@ -22,7 +22,7 @@
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
       <StackPanel>
         <TextBlock Text="Твоя библиотека" FontSize="30" FontWeight="Bold"/>
-        <TextBlock x:Name="StatusText" Text="Готов к игре" Foreground="#9B9DAB" Margin="0,5,0,18"/>
+        <TextBlock x:Name="StatusText" Text="Сканируем Steam…" Foreground="#9B9DAB" Margin="0,5,0,18"/>
       </StackPanel>
       <TextBox x:Name="SearchBox" Grid.Row="1" Height="40" ToolTip="Поиск игры" TextChanged="Search_Changed"/>
       <ListView x:Name="GamesList" Grid.Row="2" Background="Transparent" BorderThickness="0" Foreground="White" Margin="0,14,0,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -32,10 +32,7 @@
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Height="108" CornerRadius="8" ClipToBounds="True" Background="#303342">
-                  <Grid>
-                    <Image Source="{Binding ImageUrl}" Stretch="UniformToFill"/>
-                    
-                  </Grid>
+                  <Image Source="{Binding ImageUrl}" Stretch="UniformToFill"/>
                 </Border>
                 <StackPanel Grid.Column="1" Margin="16,2,12,2" VerticalAlignment="Center">
                   <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>

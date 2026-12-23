@@ -30,10 +30,10 @@ public partial class MainWindow : Window
             var onboarding = new OnboardingWindow(store) { Owner = this };
             if (onboarding.ShowDialog() == true) store.Set("OnboardingCompleted", "true");
         }
+
         Refresh();
         UpdatePlusStatus();
-        if (!string.IsNullOrWhiteSpace(store.Get("SteamId")))
-            await EnrichMissingMetadataAsync();
+        await RefreshSteamLibraryAsync();
     }
 
     private void Refresh()
@@ -59,43 +59,39 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void Steam_Click(object sender, RoutedEventArgs e)
+    private async void Steam_Click(object sender, RoutedEventArgs e) => await RefreshSteamLibraryAsync();
+
+    private async Task RefreshSteamLibraryAsync()
     {
         try
         {
-            StatusText.Text = "Ожидание входа в Steam…";
-            string? id = await steam.LoginAsync();
-            if (id == null) { MessageBox.Show("Steam не подтвердил вход."); return; }
-            store.Set("SteamId", id);
-            var games = await steam.GetGamesAsync(id);
+            StatusText.Text = "Ищем установленные игры Steam…";
+            var games = await steam.ScanInstalledGamesAsync();
             foreach (var game in games)
             {
                 var existing = store.Games.FirstOrDefault(x => x.SteamAppId == game.SteamAppId);
-                if (existing == null) store.Games.Add(game);
-                else { existing.Name = game.Name; existing.TotalSeconds = game.TotalSeconds; }
+                if (existing == null)
+                    store.Games.Add(game);
+                else
+                {
+                    existing.Name = game.Name;
+                    existing.ImageUrl = game.ImageUrl;
+                    existing.Description = game.Description;
+                    existing.ExePath = null;
+                }
             }
-            StatusText.Text = "Загружаем обложки и описания Steam…";
-            await steam.EnrichGamesAsync(store.Games);
+
             store.SaveGames();
             Refresh();
-            StatusText.Text = "Steam подключён · импортировано игр: " + games.Count;
+            StatusText.Text = games.Count == 0
+                ? "Steam не найден или установленные игры не обнаружены"
+                : "Steam · найдено установленных игр: " + games.Count;
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Не удалось импортировать библиотеку. Проверь, что список игр в Steam открыт для просмотра.\n" + ex.Message);
-            StatusText.Text = "Не удалось подключиться к Steam";
+            StatusText.Text = "Не удалось прочитать локальную библиотеку Steam";
+            MessageBox.Show("Не удалось просканировать файлы Steam.\n" + ex.Message, "BPlay", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
-    }
-
-    private async Task EnrichMissingMetadataAsync()
-    {
-        try
-        {
-            await steam.EnrichGamesAsync(store.Games);
-            store.SaveGames();
-            Refresh();
-        }
-        catch { }
     }
 
     private void Booster_Click(object sender, RoutedEventArgs e)
@@ -133,6 +129,7 @@ public partial class MainWindow : Window
                 }
             }
             else { MessageBox.Show("Путь к EXE не найден."); return; }
+
             active = game;
             started = DateTime.Now;
             timer.Start();
