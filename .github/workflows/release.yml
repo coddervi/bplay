@@ -2,6 +2,7 @@ name: Publish BPlay Release
 on:
   push:
     branches:
+      - main
       - "feature/bplay-2-steam-plus-booster"
 permissions:
   contents: write
