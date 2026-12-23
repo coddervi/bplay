@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     private static readonly (string Tag, string Title, string Body)[] Stories =
     [
         ("ОБНОВЛЕНИЕ · BPLAY 2.0", "Новый BPlay", "Обновлённый интерфейс, аккуратные карточки игр, мягкие скругления и более удобная навигация."),
-        ("STEAM · АВТОМАТИЗАЦИЯ", "Библиотека сама обновляется", "При запуске BPlay находит установленные игры Steam по локальным файлам. Авторизация и Steam Web API не нужны."),
+        ("BPLAY · ИМПОРТ", "Библиотека сама обновляется", "BPlay хранит твою коллекцию самостоятельно и умеет импортировать уже установленные игры."),
         ("ДИЗАЙН · УДОБСТВО", "Меньше лишнего", "Кнопки получили скруглённую форму, новые состояния наведения и нажатия. Карточки игр стали чище и просторнее."),
         ("ДАЛЬШЕ · ROADMAP", "Обновления впереди", "Здесь будут появляться новые функции и заметки о следующих версиях BPlay.")
     ];
@@ -309,8 +309,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Не удалось прочитать локальную библиотеку Steam";
-            MessageBox.Show("Не удалось просканировать файлы Steam.\n" + ex.Message, "BPlay", MessageBoxButton.OK, MessageBoxImage.Warning);
+            StatusText.Text = "Не удалось импортировать установленные игры";
+            MessageBox.Show("Не удалось импортировать установленные игры.\n" + ex.Message, "BPlay", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
