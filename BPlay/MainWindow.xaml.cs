@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Microsoft.Win32;
 using BPlay.Models;
 using BPlay.Services;
@@ -14,6 +15,14 @@ public partial class MainWindow : Window
     private readonly System.Windows.Threading.DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private Game? active;
     private DateTime started;
+
+    private static readonly (string Tag, string Title, string Body)[] Stories =
+    [
+        ("ОБНОВЛЕНИЕ · BPLAY 2.0", "Новый BPlay", "Обновлённый интерфейс, аккуратные карточки игр, мягкие скругления и более удобная навигация."),
+        ("STEAM · АВТОМАТИЗАЦИЯ", "Библиотека сама обновляется", "При запуске BPlay находит установленные игры Steam по локальным файлам. Авторизация и Steam Web API не нужны."),
+        ("ДИЗАЙН · УДОБСТВО", "Меньше лишнего", "Кнопки получили скруглённую форму, новые состояния наведения и нажатия. Карточки игр стали чище и просторнее."),
+        ("ДАЛЬШЕ · ROADMAP", "Обновления впереди", "Здесь будут появляться новые функции и заметки о следующих версиях BPlay.")
+    ];
 
     public MainWindow()
     {
@@ -34,6 +43,101 @@ public partial class MainWindow : Window
         Refresh();
         UpdatePlusStatus();
         await RefreshSteamLibraryAsync();
+    }
+
+    private void Story_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as Button)?.Tag is not string indexText || !int.TryParse(indexText, out int index)) return;
+        ShowStory(index);
+    }
+
+    private void ShowStory(int initialIndex)
+    {
+        int index = Math.Clamp(initialIndex, 0, Stories.Length - 1);
+        var viewer = new Window
+        {
+            Title = "BPlay · Новости",
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Width = 560,
+            Height = 410,
+            ResizeMode = ResizeMode.NoResize,
+            WindowStyle = WindowStyle.None,
+            AllowsTransparency = true,
+            Background = Brushes.Transparent
+        };
+
+        var shell = new Border
+        {
+            Background = new SolidColorBrush(Color.FromRgb(28, 29, 42)),
+            CornerRadius = new CornerRadius(22),
+            Padding = new Thickness(28),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(65, 61, 91)),
+            BorderThickness = new Thickness(1)
+        };
+        var layout = new Grid();
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        var top = new Grid { Margin = new Thickness(0, 0, 0, 22) };
+        var progress = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        for (int i = 0; i < Stories.Length; i++)
+            progress.Children.Add(new Border
+            {
+                Width = 112, Height = 4, CornerRadius = new CornerRadius(3),
+                Margin = new Thickness(0, 0, 6, 0),
+                Background = new SolidColorBrush(i <= index ? Color.FromRgb(177, 154, 255) : Color.FromRgb(67, 68, 84))
+            });
+        Grid.SetColumn(progress, 0);
+        top.Children.Add(progress);
+        var close = new Button { Content = "✕", Width = 34, Height = 34, Padding = new Thickness(0), Margin = new Thickness(0), Background = new SolidColorBrush(Color.FromRgb(48, 49, 64)), HorizontalAlignment = HorizontalAlignment.Right };
+        close.Click += (_, _) => viewer.Close();
+        Grid.SetColumn(close, 1);
+        top.ColumnDefinitions.Add(new ColumnDefinition());
+        top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        top.Children.Add(close);
+        Grid.SetRow(top, 0);
+        layout.Children.Add(top);
+
+        var content = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 18) };
+        var eyebrow = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(182, 163, 255)), FontSize = 11, FontWeight = FontWeights.SemiBold };
+        var title = new TextBlock { Foreground = Brushes.White, FontSize = 32, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 15, 0, 12) };
+        var body = new TextBlock { Foreground = new SolidColorBrush(Color.FromRgb(194, 195, 207)), FontSize = 15, TextWrapping = TextWrapping.Wrap, LineHeight = 24 };
+        content.Children.Add(eyebrow);
+        content.Children.Add(title);
+        content.Children.Add(body);
+        Grid.SetRow(content, 1);
+        layout.Children.Add(content);
+
+        var bottom = new Grid();
+        bottom.ColumnDefinitions.Add(new ColumnDefinition());
+        bottom.ColumnDefinitions.Add(new ColumnDefinition());
+        var previous = new Button { Content = "←  Назад", HorizontalAlignment = HorizontalAlignment.Left, Background = new SolidColorBrush(Color.FromRgb(48, 49, 64)), MinWidth = 110 };
+        var next = new Button { Content = "Далее  →", HorizontalAlignment = HorizontalAlignment.Right, Background = new SolidColorBrush(Color.FromRgb(111, 83, 213)), MinWidth = 110 };
+        previous.Click += (_, _) => { if (index > 0) { index--; Render(); } };
+        next.Click += (_, _) => { if (index < Stories.Length - 1) { index++; Render(); } else viewer.Close(); };
+        bottom.Children.Add(previous);
+        Grid.SetColumn(next, 1);
+        bottom.Children.Add(next);
+        Grid.SetRow(bottom, 2);
+        layout.Children.Add(bottom);
+
+        void Render()
+        {
+            eyebrow.Text = Stories[index].Tag;
+            title.Text = Stories[index].Title;
+            body.Text = Stories[index].Body;
+            previous.IsEnabled = index > 0;
+            next.Content = index == Stories.Length - 1 ? "Закрыть" : "Далее  →";
+            for (int i = 0; i < progress.Children.Count; i++)
+                ((Border)progress.Children[i]).Background = new SolidColorBrush(i <= index ? Color.FromRgb(177, 154, 255) : Color.FromRgb(67, 68, 84));
+        }
+
+        Render();
+        shell.Child = layout;
+        viewer.Content = shell;
+        viewer.ShowDialog();
     }
 
     private void Refresh()
@@ -70,8 +174,7 @@ public partial class MainWindow : Window
             foreach (var game in games)
             {
                 var existing = store.Games.FirstOrDefault(x => x.SteamAppId == game.SteamAppId);
-                if (existing == null)
-                    store.Games.Add(game);
+                if (existing == null) store.Games.Add(game);
                 else
                 {
                     existing.Name = game.Name;
@@ -83,9 +186,7 @@ public partial class MainWindow : Window
 
             store.SaveGames();
             Refresh();
-            StatusText.Text = games.Count == 0
-                ? "Steam не найден или установленные игры не обнаружены"
-                : "Steam · найдено установленных игр: " + games.Count;
+            StatusText.Text = games.Count == 0 ? "Steam не найден или установленные игры не обнаружены" : "Steam · найдено установленных игр: " + games.Count;
         }
         catch (Exception ex)
         {

@@ -42,10 +42,7 @@ public sealed class SteamService
                             : "Запись найдена в локальной библиотеке Steam"
                     };
                 }
-                catch
-                {
-                    // Ignore a damaged or temporarily locked manifest and continue scanning.
-                }
+                catch { }
             }
         }
 
