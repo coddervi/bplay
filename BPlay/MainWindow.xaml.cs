@@ -218,9 +218,26 @@ public partial class MainWindow : Window
 
     private void GameImage_Failed(object sender, ExceptionRoutedEventArgs e)
     {
-        if (sender is Image image && image.Parent is Grid grid && grid.Children.Count > 1)
+        if (sender is not Image image) return;
+        if (image.Tag is not true && image.DataContext is Game game && !string.IsNullOrWhiteSpace(game.HeroImageUrl))
+        {
+            try
+            {
+                image.Tag = true;
+                var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(game.HeroImageUrl, UriKind.Absolute);
+                bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bitmap.CreateOptions = System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreImageCache;
+                bitmap.EndInit();
+                image.Source = bitmap;
+                return;
+            }
+            catch { }
+        }
+        image.Source = null;
+        if (image.Parent is Grid grid && grid.Children.Count > 1)
             grid.Children[1].Visibility = Visibility.Visible;
-        if (sender is Image failed) failed.Source = null;
     }
 
     private void Details_Click(object sender, RoutedEventArgs e)
