@@ -49,6 +49,14 @@ public partial class MainWindow : Window
 
     private async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(true);
 
+    private void Profile_Click(object sender, RoutedEventArgs e)
+    {
+        var profile = new ProfileWindow(store) { Owner = this };
+        profile.ShowDialog();
+        string name = store.Get("BPlayProfileName", Environment.UserName);
+        StatusText.Text = $"BPLAY ID · {name}";
+    }
+
     private async Task CheckForUpdatesAsync(bool showNoUpdate)
     {
         try
