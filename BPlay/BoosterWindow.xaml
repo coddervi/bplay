@@ -1,0 +1,17 @@
+<Window x:Class="BPlay.BoosterWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="BPlay Booster" Width="560" Height="430" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="#101116" Foreground="White">
+  <Grid Margin="30">
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel VerticalAlignment="Center">
+      <TextBlock Text="⚡ BPLAY BOOSTER" Foreground="#B6A1FF" FontSize="15" FontWeight="Bold"/>
+      <TextBlock Text="Игровой режим" FontSize="28" FontWeight="Bold" Margin="0,14,0,10"/>
+      <TextBlock Text="При включении BPlay будет запускать локальные EXE-игры с приоритетом Above Normal. Это помогает Windows выделять игре больше процессорного времени, но не гарантирует прирост FPS." Foreground="#B5B6C2" TextWrapping="Wrap" LineHeight="22"/>
+      <CheckBox x:Name="EnableBoosterCheck" Content="Включать игровой приоритет для локальных игр" Foreground="White" Margin="0,24,0,8" FontSize="14"/>
+      <TextBlock Text="Steam-игры пока запускаются через Steam URI: автоматическое определение их игрового процесса не включено, поэтому к ним приоритет не применяется." Foreground="#858897" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      <TextBlock Text="Booster не отключает защиту Windows, не завершает системные процессы и не меняет параметры безопасности." Foreground="#858897" TextWrapping="Wrap" Margin="0,12,0,0"/>
+    </StackPanel>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Content="Отмена" Click="Cancel_Click" MinWidth="100"/>
+      <Button Content="Сохранить" Click="Save_Click" Background="#7657F6" MinWidth="120"/>
+    </StackPanel>
+  </Grid>
+</Window>
